@@ -1,0 +1,15 @@
+SOFTWARE AS A SERVICE AGREEMENT between Northwind Analytics Inc. ("Provider") and Acme Corp ("Customer").
+
+1. Services. Provider shall make the analytics platform available to Customer in accordance with the documentation.
+
+2. Term and Renewal. The initial term is twelve months. This Agreement automatically renews for successive one-year terms unless Customer cancels in writing ninety days before expiry.
+
+3. Fees. Customer shall pay invoices within thirty (30) days of receipt. Fees are fixed for the initial term.
+
+4. Limitation of Liability. Provider excludes all warranties. Customer accepts unlimited liability for any claim arising from its use of the platform.
+
+5. Customer Data. Provider may share customer data with third parties for advertising and product research. Provider has no obligation to notify Customer of a security incident.
+
+6. Governing Law. This Agreement is governed by the laws of the State of Delaware.
+
+7. Notices. Notices go to Ms. Dana Whitfield at dana.whitfield@northwind-analytics.example or 415-555-0142.

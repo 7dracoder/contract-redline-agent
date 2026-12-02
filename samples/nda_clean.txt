@@ -1,0 +1,13 @@
+MUTUAL NON-DISCLOSURE AGREEMENT between Acme Corp and Harbor Labs Ltd.
+
+1. Confidential Information. Each party shall keep the other party's confidential information secret and use it only to evaluate a potential business relationship.
+
+2. Exclusions. Confidential information does not include information that is public, independently developed, or lawfully received from a third party.
+
+3. Term. This Agreement lasts two years. Either party may terminate it on thirty (30) days' written notice.
+
+4. Liability. Each party's total liability under this Agreement shall not exceed one hundred thousand dollars.
+
+5. Governing Law. This Agreement is governed by the laws of the State of New York.
+
+6. Contact. Questions go to Mr. Sam Okafor at sam.okafor@harborlabs.example.

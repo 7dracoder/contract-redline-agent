@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+cdk.out/
+build/
+.pytest_cache/
+.env
+*.pem
+node_modules/
+evals/last_run.json

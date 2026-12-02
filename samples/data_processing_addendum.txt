@@ -1,0 +1,15 @@
+DATA PROCESSING ADDENDUM between Acme Corp ("Controller") and CloudMetrics Corp ("Processor").
+
+1. Scope. Processor processes personal data on behalf of Controller to provide the metrics dashboard.
+
+2. Use of Data. Processor may use customer data for its own purposes, including model training and marketing.
+
+3. Breach Notice. Processor has no obligation to report a security breach affecting Controller data.
+
+4. Subprocessors. Processor shall list its subprocessors on its website.
+
+5. Renewal. This Addendum renews automatically each year for successive terms with no reminder.
+
+6. Governing Law. This Addendum is governed by and construed in accordance with the laws of the State of California.
+
+7. Security. Processor shall maintain industry-standard encryption for data at rest and in transit.

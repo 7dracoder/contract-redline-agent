@@ -1,0 +1,50 @@
+# Company contract playbook. Edit freely; the Analyst scores clauses against these rules.
+name: Acme Corp default playbook
+preferred_governing_law: State of New York
+rules:
+  - id: LIAB-01
+    name: Unlimited liability
+    severity: high
+    guidance: "Our liability must be capped (target: fees paid in the prior 12 months). Flag uncapped or unlimited liability."
+    bad:
+      - 'unlimited liability|liability (?:shall be|is|will be) unlimited|without (?:any )?(?:limit|cap)|no (?:cap|limit) on (?:its |the |Customer.s )?liability|liable for all (?:losses|damages)'
+    ok:
+      - 'shall not exceed|capped at'
+    safer: "Each party's total aggregate liability under this Agreement shall not exceed the fees paid or payable by Customer in the twelve (12) months preceding the claim."
+  - id: RENEW-01
+    name: Auto-renewal
+    severity: medium
+    guidance: "Auto-renewal needs a reminder and a short opt-out window. Flag silent evergreen terms."
+    bad:
+      - 'automatically renew|auto-?renew|renews automatically|successive (?:renewal )?terms?'
+    ok:
+      - '(?<!no )(?<!without a )reminder'
+    safer: "This Agreement renews only by written agreement of both parties. Provider shall send a renewal reminder at least sixty (60) days before expiry."
+  - id: IP-01
+    name: Broad IP assignment
+    severity: high
+    guidance: "We assign only deliverables created for us; we keep pre-existing and background IP."
+    bad:
+      - 'assigns? (?:to \w+ )?all (?:of )?(?:its |their |Contractor.s |Supplier.s )?(?:right, title|intellectual property|inventions)|including (?:all )?(?:pre-?existing|background) (?:IP|intellectual property|materials)'
+    safer: "Contractor assigns to Company the Deliverables created specifically for Company under this Agreement. Contractor retains all pre-existing and background intellectual property."
+  - id: TERM-01
+    name: One-sided termination
+    severity: medium
+    guidance: "Termination rights must be mutual and need notice. Flag one-sided or penalty termination."
+    bad:
+      - 'may terminate (?:this Agreement )?(?:at any time|for convenience|immediately) without (?:cause|notice)|early termination fee|no (?:right|ability) to terminate'
+    safer: "Either party may terminate this Agreement for convenience on thirty (30) days' written notice, and immediately for uncured material breach."
+  - id: LAW-01
+    name: Governing law
+    severity: medium
+    guidance: "Governing law must be the State of New York."
+    bad:
+      - 'governed by (?:and construed in accordance with )?the laws of (?!the State of New York|New York)'
+    safer: "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws rules."
+  - id: DATA-01
+    name: Data protection
+    severity: high
+    guidance: "Provider may not sell, share or reuse our data, and must report breaches within 72 hours."
+    bad:
+      - '(?:sell|share|disclose)s? (?:customer |personal )?data (?:with|to) (?:third parties|affiliates|partners)|use (?:customer|personal) data for (?:its own|any) (?:purposes|marketing)|no obligation to (?:notify|report)'
+    safer: "Provider shall process Customer data only to deliver the services, shall not sell or share it, and shall notify Customer of any security breach within seventy-two (72) hours."

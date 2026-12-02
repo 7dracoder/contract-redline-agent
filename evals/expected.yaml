@@ -1,0 +1,14 @@
+# Ground truth written by hand from reading each sample. Rule ids that MUST be flagged (medium/high)
+# and rule ids that must NOT be flagged (false positives).
+saas_vendor_risky.txt:
+  must_find: [RENEW-01, LIAB-01, DATA-01, LAW-01]
+  must_not_find: [IP-01, TERM-01]
+consulting_ip_grab.txt:
+  must_find: [IP-01, TERM-01, LIAB-01]
+  must_not_find: [LAW-01, DATA-01, RENEW-01]
+nda_clean.txt:
+  must_find: []
+  must_not_find: [IP-01, TERM-01, LIAB-01, LAW-01, DATA-01, RENEW-01]
+data_processing_addendum.txt:
+  must_find: [DATA-01, RENEW-01, LAW-01]
+  must_not_find: [LIAB-01, IP-01, TERM-01]

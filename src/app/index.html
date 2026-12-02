@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contract Redline Agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b2430; --mute:#667085; --line:#e4e7ec; --hi:#d92d20; --med:#dc6803; --lo:#067647; --brand:#3538cd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 32px; background:#101828; color:#fff; }
+  header h1 { margin:0; font-size:20px; } header p { margin:2px 0 0; color:#98a2b3; font-size:13px; }
+  main { max-width:1100px; margin:24px auto; padding:0 20px; display:grid; gap:20px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  textarea { width:100%; height:200px; font:13px/1.45 ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  input[type=password], select { padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { background:var(--brand); color:#fff; border:0; padding:9px 18px; border-radius:6px; font:inherit; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .summary { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .score { font-size:44px; font-weight:700; } .score small { font-size:14px; color:var(--mute); font-weight:400; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; }
+  .high { background:var(--hi); } .medium { background:var(--med); } .low { background:var(--lo); }
+  .card { border:1px solid var(--line); border-left:5px solid var(--lo); border-radius:8px; padding:14px; margin-top:12px; }
+  .card.high { border-left-color:var(--hi); background:#fffbfa; } .card.medium { border-left-color:var(--med); background:#fffcf5; }
+  .card.low { background:#fff; color:var(--ink); }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .q { color:var(--mute); font-size:13px; border-left:3px solid var(--line); padding-left:10px; margin:6px 0; white-space:pre-wrap; }
+  .rw { background:#ecfdf3; border:1px solid #abefc6; border-radius:6px; padding:8px 10px; margin-top:8px; font-size:14px; }
+  .flag { background:#fef3f2; border:1px solid #fecdca; border-radius:6px; padding:6px 10px; margin-top:8px; font-size:13px; color:#912018; }
+  .trace { color:var(--mute); font-size:12px; margin-top:8px; }
+  .err { color:var(--hi); margin-top:8px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header><h1>Contract Redline Agent</h1><p>Reader &rarr; Analyst &rarr; Skeptic. Quotes are verified in code, not trusted from the model.</p></header>
+<main>
+  <section class="panel">
+    <textarea id="text" placeholder="Paste contract text here, or load a .txt / .pdf file below"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".txt,.pdf">
+      <label>Strictness
+        <select id="strictness"><option>lenient</option><option selected>standard</option><option>strict</option></select>
+      </label>
+      <label id="keybox" class="hidden">Access key <input type="password" id="key" autocomplete="off"></label>
+      <button id="go">Analyze</button>
+      <button class="ghost" id="sample">Load sample</button>
+    </div>
+    <div id="err" class="err"></div>
+  </section>
+  <section id="out" class="panel hidden">
+    <div class="summary">
+      <div><div class="score"><span id="score"></span><small> / 100 contract health</small></div></div>
+      <div id="counts"></div>
+      <div id="conf"></div>
+      <button class="ghost" id="dl">Download redlined contract</button>
+    </div>
+    <div id="trace" class="trace"></div>
+    <div id="cards"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let pdfB64 = null, redline = "";
+// Same-origin Lambda URL asks for the key; the local server does not need one.
+fetch("/health").then(r => r.json()).then(h => { if (h.needs_key) $("keybox").classList.remove("hidden"); }).catch(()=>{});
+if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") $("keybox").classList.remove("hidden");
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  pdfB64 = null;
+  if (f.name.toLowerCase().endsWith(".pdf")) {
+    const buf = new Uint8Array(await f.arrayBuffer()); let s = "";
+    for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192));
+    pdfB64 = btoa(s); $("text").value = "[PDF loaded: " + f.name + "]";
+  } else { $("text").value = await f.text(); }
+};
+$("sample").onclick = async () => { pdfB64 = null; $("text").value = SAMPLE; };
+
+$("go").onclick = async () => {
+  $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Analyzing...";
+  try {
+    const body = { strictness: $("strictness").value };
+    if (pdfB64) body.pdf_b64 = pdfB64; else body.text = $("text").value;
+    const r = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json", "x-access-key": $("key").value }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    render(j);
+  } catch (e) { $("err").textContent = e.message; }
+  $("go").disabled = false; $("go").textContent = "Analyze";
+};
+
+function render(j) {
+  $("out").classList.remove("hidden");
+  $("score").textContent = j.score;
+  $("counts").replaceChildren(...["high","medium","low"].map(k => { const s = el("span","pill "+k, j.counts[k]+" "+k); s.style.marginRight="6px"; return s; }));
+  $("conf").replaceChildren(el("div", "", "Confidence: " + j.confidence + " (rewrites used: " + j.rewrites_used + ")"),
+    el("div", "trace", "provider: " + j.provider + (j.cached ? " (cached)" : "") + " | masked: " + JSON.stringify(j.pii_masked)));
+  $("trace").textContent = j.trace.join("  |  ") + (j.unresolved.length ? "  |  UNRESOLVED: " + j.unresolved.length : "");
+  redline = j.redline_markdown;
+  $("cards").replaceChildren(...j.clauses.map(c => {
+    const d = el("div", "card " + c.risk);
+    const h = el("h3", "", c.clause_id + (c.heading ? " " + c.heading : "") + " "); h.append(el("span", "pill " + c.risk, c.risk));
+    if (c.rule_id) h.append(" ", el("span", "", c.rule_id));
+    d.append(h, el("div", "", c.issue), el("div", "q", c.quote));
+    if (c.rewrite && c.risk !== "low") d.append(el("div", "rw", "Suggested: " + c.rewrite));
+    c.skeptic_flags.forEach(f => d.append(el("div", "flag", "Skeptic: " + f)));
+    return d;
+  }));
+}
+$("dl").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([redline], { type: "text/markdown" }));
+  a.download = "redlined-contract.md"; a.click();
+};
+const SAMPLE = `1. Term. This Agreement renews automatically for successive one-year terms unless cancelled in writing.
+
+2. Liability. Provider's liability under this Agreement is unlimited, and Customer is liable for all losses arising from its use of the Service.
+
+3. Data. Provider may share customer data with third parties for advertising. Contact: jane.doe@example.com or 415-555-0142.
+
+4. Governing Law. This Agreement is governed by the laws of the State of Delaware.
+
+5. Fees. Customer shall pay invoices within thirty (30) days of receipt.`;
+</script>
+</body>
+</html>
